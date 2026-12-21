@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stay With Me Forever</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #160c18;
+      --bg-2: #2b142c;
+      --bg-3: #100b16;
+      --rose: #ff7eb3;
+      --rose-soft: #ffd6e7;
+      --gold: #f6d59f;
+      --glass: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #fff7fb;
+      --muted: rgba(255, 240, 248, 0.78);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Cairo", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 126, 179, 0.18), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(246, 213, 159, 0.14), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      overflow-x: hidden;
+    }
+
+    /* طبقة القلوب المتحركة */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      color: var(--rose);
+      opacity: 0;
+      filter: drop-shadow(0 0 8px rgba(255, 126, 179, 0.45));
+      animation: riseHeart linear infinite;
+      user-select: none;
+    }
+    @keyframes riseHeart {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.7) rotate(-8deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.78; }
+      50% { transform: translateY(-52vh) translateX(18px) scale(1) rotate(8deg); }
+      85% { opacity: 0.55; }
+      100% {
+        transform: translateY(-112vh) translateX(-16px) scale(1.15) rotate(-6deg);
+        opacity: 0;
+      }
+    }
+
+    /* شاشة الباسورد */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at center, rgba(255, 126, 179, 0.16), transparent 60%),
+        rgba(14, 8, 18, 0.92);
+      backdrop-filter: blur(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    #lockScreen.unlocked {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 34px 24px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 214, 231, 0.24);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .lock-badge {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      animation: pulseHeart 2s ease-in-out infinite;
+    }
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+    .lock-card h2 {
+      font-family: "Amiri", serif;
+      font-size: 2rem;
+      color: var(--rose-soft);
+      margin-bottom: 6px;
+    }
+    .lock-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+    .lock-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 1px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .lock-input:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px rgba(255, 126, 179, 0.22);
+    }
+    .lock-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff6fa8, #e04f8b);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 111, 168, 0.35);
+    }
+    .lock-error {
+      min-height: 24px;
+      margin-top: 10px;
+      color: #ff9ab8;
+      font-size: 0.9rem;
+    }
+
+    /* المحتوى الرئيسي */
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* شريط الصوت العلوي */
+    .music-bar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(24, 12, 26, 0.78);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .music-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .music-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #777;
+      flex-shrink: 0;
+    }
+    .music-dot.playing {
+      background: #6dffb3;
+      box-shadow: 0 0 12px #6dffb3;
+    }
+    .music-text {
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .music-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff85b5, #d9538c);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .card {
+      padding: 26px 22px;
+      border-radius: 26px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero {
+      text-align: center;
+    }
+    .hero .tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(246, 213, 159, 0.14);
+      border: 1px solid rgba(246, 213, 159, 0.35);
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-family: "Amiri", serif;
+      font-size: clamp(2.1rem, 6vw, 3.1rem);
+      color: var(--rose-soft);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .hero .sub {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* عداد الوقت */
+    .counter-title {
+      text-align: center;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 16px;
+      font-size: 1.05rem;
+    }
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .counter-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    .time-box {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .time-num {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--rose-soft);
+    }
+    .time-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* الرسالة الطويلة */
+    .letter h2 {
+      font-family: "Amiri", serif;
+      font-size: 1.85rem;
+      color: var(--gold);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .letter p {
+      font-family: "Amiri", serif;
+      font-size: 1.32rem;
+      line-height: 2;
+      color: var(--text);
+      margin-bottom: 16px;
+      text-align: justify;
+    }
+    .letter p:last-child { margin-bottom: 0; }
+    .signature {
+      margin-top: 18px;
+      text-align: left;
+      font-family: "Cairo", sans-serif;
+      font-weight: 700;
+      color: var(--rose-soft);
+    }
+
+    /* الفيديوهات */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 1.25rem;
+      color: var(--rose-soft);
+    }
+    .section-head span {
+      font-size: 0.85rem;
+      color: var(--gold);
+    }
+    .video-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .video-item {
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .video-item-title {
+      font-weight: 700;
+      color: var(--rose-soft);
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+    video {
+      width: 100%;
+      border-radius: 14px;
+      background: #000;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- قلوب متحركة في الخلفية -->
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <!-- شاشة الباسورد -->
+  <div id="lockScreen">
+    <form class="lock-card" id="lockForm">
+      <div class="lock-badge">💗</div>
+      <h2>Stay With Me Forever</h2>
+      <p>اكتب تاريخ بدايتنا عشان تفتح الصفحة</p>
+      <input
+        type="text"
+        id="passInput"
+        class="lock-input"
+        placeholder="4/6/2025"
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="lock-btn">افتح عالمنا</button>
+      <div class="lock-error" id="lockError"></div>
+    </form>
+  </div>
+
+  <!-- الصوت الرئيسي -->
+  <audio id="bgMusic" src="song1.mp3" loop preload="auto"></audio>
+
+  <main class="app">
+    <div class="music-bar">
+      <div class="music-info">
+        <span class="music-dot" id="musicDot"></span>
+        <span class="music-text" id="musicStatus">أغنيتنا شغالة (song1.mp3)</span>
+      </div>
+      <button type="button" class="music-btn" id="musicToggle">إيقاف</button>
+    </div>
+
+    <section class="card hero">
+      <span class="tag">سنة كاملة مع بعض • 4/6/2025</span>
+      <h1>Stay With Me Forever</h1>
+      <p class="sub">مش مجرد سنة عدّت… ده أول فصل في حكاية مش عايزلها نهاية.</p>
+    </section>
+
+    <section class="card">
+      <div class="counter-title">⏳ عدّاد وقتنا من 4/6/2025 لحد اللحظة دي</div>
+      <div class="counter-grid">
+        <div class="time-box"><span class="time-num" id="years">0</span><span class="time-label">سنة</span></div>
+        <div class="time-box"><span class="time-num" id="days">0</span><span class="time-label">يوم</span></div>
+        <div class="time-box"><span class="time-num" id="hours">0</span><span class="time-label">ساعة</span></div>
+        <div class="time-box"><span class="time-num" id="minutes">0</span><span class="time-label">دقيقة</span></div>
+        <div class="time-box"><span class="time-num" id="seconds">0</span><span class="time-label">ثانية</span></div>
+        <div class="time-box"><span class="time-num" id="totalDays">0</span><span class="time-label">إجمالي الأيام</span></div>
+      </div>
+    </section>
+
+    <section class="card letter">
+      <h2>سنة كاملة… ولسه الكلام في قلبي أكبر</h2>
+      <p>
+        النهاردة مش مجرد تاريخ بنعدّيه ولا رقم بيتكتب على الورق؛ دي سنة كاملة عرفت فيها إن وجودك في حياتي مش صدفة عابرة، ده أمان كنت بدوّر عليه من زمان. من يوم 4/6/2025 وأنا حاسس إن الدنيا بقى ليها معنى أهدى، وصوت أدفأ، ومكان أرجعله مهما تعبت من زحمة الأيام.
+      </p>
+      <p>
+        عدّينا سوا على ضحك طالع من القلب، وعلى لحظات سكوت كانت أبلغ من أي كلام، وعلى أيام تقيلة كانت بتخف بمجرد ما أعرف إنك جنبي. في كل مرة كنت ببص فيها لقدام وأنا ببني نفسي ومستقبلي، كنت بشوفك في الصورة؛ مش كحلم بعيد، كحقيقة نفسي تكمل العمر كله.
+      </p>
+      <p>
+        عشان كده أنا مش جاي أقولك نعدّي سنة وخلاص، ولا أعلّق وجودنا على تقويم بيتغير. أنا جاي أقولك بكل يقين: <strong>Stay With Me Forever</strong>. في الفرح وفي التعب، في القرب وفي أي مسافة، في كل خطوة جاية… فضلي إنتِ الاختيار اللي عمري ما أندم عليه.
+      </p>
+      <div class="signature">إلى الأبد… معاكِ ومن أجلك 🤍</div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>ذكرياتنا المصورة</h2>
+        <span>أول ما تشغّل الفيديو الأغنية بتسكت</span>
+      </div>
+      <div class="video-stack" id="videoStack"></div>
+    </section>
+  </main>
+
+  <script>
+    // 1) القلوب المتحركة في الخلفية
+    const heartsLayer = document.getElementById("heartsLayer");
+    const heartGlyphs = ["♥", "♡", "❤", "💕", "💗", "💖", "💘"];
+    for (let i = 0; i < 34; i++) {
+      const h = document.createElement("span");
+      h.className = "floating-heart";
+      h.textContent = heartGlyphs[i % heartGlyphs.length];
+      h.style.left = Math.random() * 100 + "%";
+      h.style.fontSize = (14 + Math.random() * 20) + "px";
+      h.style.animationDuration = (9 + Math.random() * 11) + "s";
+      h.style.animationDelay = (-Math.random() * 16) + "s";
+      heartsLayer.appendChild(h);
+    }
+
+    // 2) الصوت التلقائي + زر التحكم
+    const bgMusic = document.getElementById("bgMusic");
+    const musicDot = document.getElementById("musicDot");
+    const musicStatus = document.getElementById("musicStatus");
+    const musicToggle = document.getElementById("musicToggle");
+    let pausedByVideo = false;
+
+    function syncMusicUI() {
+      const playing = !bgMusic.paused;
+      musicDot.classList.toggle("playing", playing);
+      musicToggle.textContent = playing ? "إيقاف" : "تشغيل";
+      musicStatus.textContent = playing
+        ? "أغنيتنا شغالة (song1.mp3)"
+        : pausedByVideo
+          ? "متوقفة مؤقتاً عشان الفيديو"
+          : "اضغط تشغيل لسماع الأغنية";
+    }
+
+    async function startMusic() {
+      try {
+        await bgMusic.play();
+      } catch (_) {}
+      syncMusicUI();
+    }
+
+    // محاولة تشغيل فورية عند فتح الموقع
+    window.addEventListener("load", startMusic);
+    document.addEventListener("pointerdown", function onceUnlockAudio() {
+      if (bgMusic.paused && !pausedByVideo && document.getElementById("lockScreen").classList.contains("unlocked")) {
+        startMusic();
+      }
+    }, { passive: true });
+
+    musicToggle.addEventListener("click", () => {
+      if (bgMusic.paused) {
+        pausedByVideo = false;
+        startMusic();
+      } else {
+        bgMusic.pause();
+        syncMusicUI();
+      }
+    });
+    bgMusic.addEventListener("play", syncMusicUI);
+    bgMusic.addEventListener("pause", syncMusicUI);
+
+    // 3) الباسورد: 4/6/2025
+    const lockScreen = document.getElementById("lockScreen");
+    const lockForm = document.getElementById("lockForm");
+    const passInput = document.getElementById("passInput");
+    const lockError = document.getElementById("lockError");
+
+    function normalizeDate(val) {
+      return val.trim().replace(/\s+/g, "").replace(/-/g, "/");
+    }
+
+    lockForm.addEventListener("submit", (e) => {
