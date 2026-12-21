@@ -1,0 +1,150 @@
+  <script>
+    (function () {
+      try {
+        const heartsLayer = document.getElementById("heartsLayer");
+        const heartGlyphs = ["♥", "♡", "❤", "💕", "💗", "💖", "💘"];
+        if (heartsLayer) {
+          for (let i = 0; i < 34; i++) {
+            const h = document.createElement("span");
+            h.className = "floating-heart";
+            h.textContent = heartGlyphs[i % heartGlyphs.length];
+            h.style.left = (Math.random() * 100) + "%";
+            h.style.fontSize = (14 + Math.random() * 20) + "px";
+            h.style.animationDuration = (9 + Math.random() * 11) + "s";
+            h.style.animationDelay = (-Math.random() * 16) + "s";
+            heartsLayer.appendChild(h);
+          }
+        }
+      } catch (_) {}
+
+      const bgMusic = document.getElementById("bgMusic");
+      const musicDot = document.getElementById("musicDot");
+      const musicStatus = document.getElementById("musicStatus");
+      const musicToggle = document.getElementById("musicToggle");
+      let pausedByVideo = false;
+
+      function syncMusicUI() {
+        if (!bgMusic || !musicDot || !musicToggle || !musicStatus) return;
+        const playing = !bgMusic.paused;
+        musicDot.classList.toggle("playing", playing);
+        musicToggle.textContent = playing ? "إيقاف" : "تشغيل";
+        musicStatus.textContent = playing
+          ? "أغنيتنا شغالة (song1.mp3)"
+          : (pausedByVideo ? "متوقفة مؤقتاً عشان الفيديو" : "اضغط تشغيل لسماع الأغنية");
+      }
+
+      function startMusic() {
+        if (!bgMusic) return;
+        const p = bgMusic.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {});
+        }
+        syncMusicUI();
+      }
+
+      if (musicToggle) {
+        musicToggle.addEventListener("click", function () {
+          if (!bgMusic) return;
+          if (bgMusic.paused) {
+            pausedByVideo = false;
+            startMusic();
+          } else {
+            bgMusic.pause();
+            syncMusicUI();
+          }
+        });
+      }
+      if (bgMusic) {
+        bgMusic.addEventListener("play", syncMusicUI);
+        bgMusic.addEventListener("pause", syncMusicUI);
+      }
+
+      const lockScreen = document.getElementById("lockScreen");
+      const lockForm = document.getElementById("lockForm");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const passInput = document.getElementById("passInput");
+      const lockError = document.getElementById("lockError");
+
+      function normalizePass(str) {
+        return String(str || "")
+          .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+          .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+          .replace(/[^\d/.-]/g, "")
+          .replace(/-/g, "/")
+          .replace(/\./g, "/");
+      }
+
+      function unlockSite() {
+        if (lockError) lockError.textContent = "";
+        if (lockScreen) {
+          lockScreen.classList.add("unlocked");
+          lockScreen.style.display = "none";
+        }
+        pausedByVideo = false;
+        startMusic();
+      }
+
+      function checkPass(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const val = normalizePass(passInput ? passInput.value : "");
+        if (val === "4/6/2025" || val === "04/06/2025") {
+          unlockSite();
+        } else if (lockError) {
+          lockError.textContent = "الباسورد مش مظبوط… اكتب 4/6/2025";
+        }
+      }
+
+      if (lockForm) lockForm.addEventListener("submit", checkPass);
+      if (unlockBtn) unlockBtn.addEventListener("click", checkPass);
+
+      const startDate = new Date(2025, 5, 4, 0, 0, 0);
+      function updateCounter() {
+        const now = new Date();
+        const diffMs = Math.max(0, now - startDate);
+        const totalDays = Math.floor(diffMs / 86400000);
+        let years = now.getFullYear() - startDate.getFullYear();
+        const ann = new Date(now.getFullYear(), startDate.getMonth(), startDate.getDate());
+        if (now < ann) years--;
+        years = Math.max(0, years);
+        const lastAnn = new Date(startDate.getFullYear() + years, startDate.getMonth(), startDate.getDate());
+        const rem = Math.max(0, now - lastAnn);
+
+        const setText = function (id, v) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = v;
+        };
+        setText("years", years);
+        setText("days", Math.floor(rem / 86400000));
+        setText("hours", String(Math.floor((rem % 86400000) / 3600000)).padStart(2, "0"));
+        setText("minutes", String(Math.floor((rem % 3600000) / 60000)).padStart(2, "0"));
+        setText("seconds", String(Math.floor((rem % 60000) / 1000)).padStart(2, "0"));
+        setText("totalDays", totalDays);
+      }
+      updateCounter();
+      setInterval(updateCounter, 1000);
+
+      const videos = [{ title: "ذكرانا الأولى — Video1.MOV", src: "Video1.MOV" }];
+      const videoStack = document.getElementById("videoStack");
+      if (videoStack) {
+        videos.forEach(function (v) {
+          const box = document.createElement("div");
+          box.className = "video-item";
+          box.innerHTML = '<div class="video-item-title">' + v.title + '</div><video src="' + v.src + '" controls playsinline preload="metadata"></video>';
+          const vid = box.querySelector("video");
+          if (vid) {
+            vid.addEventListener("play", function () {
+              if (bgMusic && !bgMusic.paused) {
+                pausedByVideo = true;
+                bgMusic.pause();
+                syncMusicUI();
+              }
+              document.querySelectorAll("video").forEach(function (other) {
+                if (other !== vid && !other.paused) other.pause();
+              });
+            });
+          }
+          videoStack.appendChild(box);
+        });
+      }
+    })();
+  </script>
