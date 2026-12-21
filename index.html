@@ -1,0 +1,95 @@
+  <script>
+    (function () {
+      const hearts = document.getElementById("hearts");
+      const icons = ["♥", "💗", "💖", "💕", "❤"];
+      if (hearts) {
+        for (let i = 0; i < 32; i++) {
+          const h = document.createElement("span");
+          h.className = "heart";
+          h.textContent = icons[i % icons.length];
+          h.style.left = (Math.random() * 100) + "%";
+          h.style.fontSize = (14 + Math.random() * 20) + "px";
+          h.style.animationDuration = (8 + Math.random() * 10) + "s";
+          h.style.animationDelay = (-Math.random() * 14) + "s";
+          hearts.appendChild(h);
+        }
+      }
+
+      const song = document.getElementById("song");
+      const toggleBtn = document.getElementById("toggleBtn");
+      const statusEl = document.getElementById("status");
+
+      function syncAudio() {
+        if (!song || !toggleBtn || !statusEl) return;
+        const playing = !song.paused;
+        toggleBtn.textContent = playing ? "إيقاف" : "تشغيل";
+        statusEl.textContent = playing ? "أغنيتنا شغالة (song1.mp3)" : "اضغط تشغيل لسماع الأغنية";
+      }
+
+      function playSong() {
+        if (!song) return;
+        const p = song.play();
+        if (p && typeof p.then === "function") p.then(syncAudio).catch(syncAudio);
+        else syncAudio();
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+          if (!song) return;
+          if (song.paused) playSong();
+          else { song.pause(); syncAudio(); }
+        });
+      }
+
+      const lock = document.getElementById("lock");
+      const pw = document.getElementById("pw");
+      const err = document.getElementById("err");
+
+      function normalize(v) {
+        return String(v || "")
+          .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+          .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 1776); })
+          .replace(/\s+/g, "")
+          .replace(/-/g, "/");
+      }
+
+      window.__unlockSite = function () {
+        const val = normalize(pw ? pw.value : "");
+        if (val === "4/6/2025" || val === "04/06/2025") {
+          if (err) err.textContent = "";
+          if (lock) {
+            lock.classList.add("unlocked");
+            lock.style.setProperty("display", "none", "important");
+            lock.style.visibility = "hidden";
+            lock.style.pointerEvents = "none";
+          }
+          playSong();
+        } else if (err) {
+          err.textContent = "الباسورد مش مظبوط… اكتب 4/6/2025";
+        }
+      };
+
+      const start = new Date(2025, 5, 4, 0, 0, 0);
+      function updateCounter() {
+        const now = new Date();
+        const diff = Math.max(0, now - start);
+        const td = Math.floor(diff / 86400000);
+        let y = now.getFullYear() - start.getFullYear();
+        if (now < new Date(now.getFullYear(), 5, 4)) y--;
+        y = Math.max(0, y);
+        const rem = Math.max(0, now - new Date(start.getFullYear() + y, 5, 4));
+        const set = function (id, val) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        set("y", y);
+        set("d", Math.floor(rem / 86400000));
+        set("hr", String(Math.floor((rem % 86400000) / 3600000)).padStart(2, "0"));
+        set("m", String(Math.floor((rem % 3600000) / 60000)).padStart(2, "0"));
+        set("s", String(Math.floor((rem % 60000) / 1000)).padStart(2, "0"));
+        set("td", td);
+      }
+      updateCounter();
+      setInterval(updateCounter, 1000);
+    })();
+  </script>
